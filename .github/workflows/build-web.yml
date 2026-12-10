@@ -21,7 +21,7 @@ jobs:
   build-web:
     name: Build bloxos-web (qemux/qemu)
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
@@ -54,6 +54,8 @@ jobs:
         run: |
           mkdir -p output
           sudo podman run --rm --privileged --pull=newer \
+            --security-opt label=type:unconfined_t \
+            --security-opt apparmor=unconfined \
             -v /tmp/bib-config.toml:/config.toml:ro \
             -v "$PWD/output:/output" \
             -v /var/lib/containers/storage:/var/lib/containers/storage \

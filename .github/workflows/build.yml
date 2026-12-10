@@ -37,5 +37,6 @@ jobs:
           recipe: ${{ matrix.recipe }}
           registry_token: ${{ github.token }}
           pr_event_number: ${{ github.event.number }}
-          # Uncomment after creating cosign keys (`cosign generate-key-pair`) and setting SIGNING_SECRET:
+          # Remove build_opts and uncomment cosign_private_key after creating cosign.pub & SIGNING_SECRET:
+          build_opts: --no-sign
           # cosign_private_key: ${{ secrets.SIGNING_SECRET }}

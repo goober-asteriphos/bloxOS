@@ -1,0 +1,25 @@
+services:
+  bloxos:
+    image: ghcr.io/goober-asteriphos/bloxos-web:latest
+    container_name: bloxos
+    environment:
+      RAM_SIZE: "8G"
+      CPU_CORES: "4"
+      DISK_SIZE: "64G"
+      # Uncomment on Linux hosts with /dev/dri for 3D VirGL acceleration:
+      # GPU: "Y"
+      # Uncomment on systems without /dev/kvm (e.g. Docker Desktop without nested KVM; much slower):
+      # KVM: "N"
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+      # Uncomment on Linux hosts for 3D acceleration:
+      # - /dev/dri
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "8006:8006"
+    volumes:
+      - ./storage:/storage
+    restart: unless-stopped
+    stop_grace_period: 2m

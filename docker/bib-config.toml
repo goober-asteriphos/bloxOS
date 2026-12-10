@@ -1,0 +1,7 @@
+# bootc-image-builder configuration for the bloxOS QEMU/Docker web image.
+# The password placeholder is replaced during CI with `openssl passwd -6 bloxos`.
+
+[[customizations.user]]
+name = "bloxos"
+password = "__BLOXOS_PASSWORD_HASH__"
+groups = ["wheel"]

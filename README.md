@@ -8,6 +8,7 @@ A custom immutable **KDE Plasma** Linux OS built with **BlueBuild** (Universal B
 | :--- | :--- | :--- |
 | `bloxos` | `ghcr.io/ublue-os/aurora:stable` | VMs (QEMU/KVM, VMware, VirtualBox), AMD & Intel workstations |
 | `bloxos-nvidia` | `ghcr.io/ublue-os/aurora-nvidia-open:stable` | NVIDIA workstations (RTX 20-series / GTX 16-series and newer) |
+| `bloxos-web` | `qemux/qemu:latest` + pre-installed `bloxos` disk | Browser-based VM (`http://localhost:8006`) via Docker |
 
 > **Older NVIDIA GPUs (GTX 10-series / Maxwell / Pascal):** Change `base-image` in `recipes/bloxos-nvidia.yml` from `aurora-nvidia-open` to `ghcr.io/ublue-os/aurora-nvidia`.
 
@@ -55,6 +56,21 @@ sudo bootc switch ghcr.io/goober-asteriphos/bloxos:latest
 # or for NVIDIA:
 sudo bootc switch ghcr.io/goober-asteriphos/bloxos-nvidia:latest
 ```
+
+### 4. Run in a Web Browser via Docker (`dockurr/windows` style)
+You can run **bloxOS** inside Docker using [docker-compose.yml](docker-compose.yml) (powered by `qemux/qemu`) and open the desktop in your browser:
+
+```bash
+docker compose up -d
+```
+
+Then open **http://localhost:8006** and log in with:
+* **Username:** `bloxos`
+* **Password:** `bloxos`
+
+> **Docker VM Notes:**
+> * On **Linux**, `/dev/kvm` works natively. Uncomment `GPU: "Y"` and `/dev/dri` in `docker-compose.yml` for 3D VirGL acceleration.
+> * On **Windows Docker Desktop**, nested KVM requires Windows 11 with `nestedVirtualization=true` in `%USERPROFILE%\.wslconfig`. Without `/dev/kvm`, remove the `/dev/kvm` device line and uncomment `KVM: "N"` (software emulation—usable for OS testing, VS Code, and Rojo, but too slow for 3D gameplay).
 
 ## VM Notes (QEMU/KVM, VirtualBox, VMware)
 

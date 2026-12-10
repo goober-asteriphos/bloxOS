@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SENTINEL="${XDG_CONFIG_HOME:-$HOME/.config}/bloxos-setup-done"
+FIRST_BOOT=0
+
+if [[ "${1:-}" == "--first-boot" ]]; then
+  FIRST_BOOT=1
+  if [[ -f "$SENTINEL" ]]; then
+    exit 0
+  fi
+fi
+
+echo "========================================"
+echo "  bloxOS Creator & Gaming Setup"
+echo "========================================"
+echo
+
+# 1. Check VM environment and warn about Vulkan/3D acceleration
+if command -v systemd-detect-virt >/dev/null 2>&1 && systemd-detect-virt --quiet; then
+  VIRT_TYPE="$(systemd-detect-virt || true)"
+  echo "[VM detected: ${VIRT_TYPE}]"
+  echo "  - Enable 3D acceleration (VirtIO GPU + VirGL/Venus on QEMU/KVM, or GPU passthrough)"
+  echo "    for Roblox (Sober) and Roblox Studio (Vinegar)."
+  echo "  - If Studio fails to launch under DXVK in this VM, set renderer = \"OpenGL\" in:"
+  echo "    ~/.var/app/org.vinegarhq.Vinegar/config/vinegar/config.toml"
+  echo
+fi
+
+# 2. Ensure Flathub & core Flatpaks exist
+if command -v flatpak >/dev/null 2>&1; then
+  echo "-> Checking Flathub & Roblox Flatpak apps..."
+  flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+  for app in org.vinegarhq.Sober org.vinegarhq.Vinegar org.blender.Blender; do
+    if ! flatpak info "$app" >/dev/null 2>&1; then
+      echo "   Installing $app..."
+      flatpak install -y --noninteractive flathub "$app" || echo "   Warning: could not install $app right now."
+    else
+      echo "   $app is already installed."
+    fi
+  done
+  echo
+fi
+
+# 3. Configure Roblox URI protocol handlers
+if command -v xdg-mime >/dev/null 2>&1; then
+  echo "-> Configuring roblox-player:// and roblox-studio:// URI handlers..."
+  xdg-mime default org.vinegarhq.Sober.desktop x-scheme-handler/roblox-player || true
+  xdg-mime default org.vinegarhq.Vinegar.desktop x-scheme-handler/roblox-studio || true
+  echo
+fi
+
+# 4. Install Rokit + Rojo globally for the current user
+export PATH="$HOME/.rokit/bin:$PATH"
+if ! command -v rokit >/dev/null 2>&1; then
+  echo "-> Installing Rokit (Roblox toolchain manager)..."
+  curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+  export PATH="$HOME/.rokit/bin:$PATH"
+else
+  echo "-> Rokit is already installed ($(rokit --version 2>/dev/null || echo 'ok'))."
+fi
+
+if command -v rokit >/dev/null 2>&1; then
+  if ! command -v rojo >/dev/null 2>&1; then
+    echo "-> Installing Rojo globally via Rokit..."
+    rokit add --global rojo-rbx/rojo || echo "   Note: run 'rokit add --global rojo-rbx/rojo' once online."
+  else
+    echo "-> Rojo is already installed ($(rojo --version 2>/dev/null || echo 'ok'))."
+  fi
+fi
+echo
+
+# 5. Install recommended VS Code extensions for Roblox / Luau development
+if command -v code >/dev/null 2>&1; then
+  echo "-> Installing VS Code Roblox extensions (Rojo + Luau LSP)..."
+  code --install-extension evaera.vscode-rojo --force || true
+  code --install-extension johnnymorganz.luau-lsp --force || true
+  echo
+fi
+
+mkdir -p "$(dirname "$SENTINEL")"
+touch "$SENTINEL"
+
+echo "========================================"
+echo "  Setup complete!"
+echo "  - Launch 'Sober' once to finish Roblox Player setup."
+echo "  - Launch 'Vinegar' to install & open Roblox Studio."
+echo "========================================"
+
+if [[ "$FIRST_BOOT" -eq 1 ]]; then
+  read -r -p "Press Enter to close this window..."
+fi

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=bloxOS First Boot Setup
+Comment=Run bloxOS creator and Roblox onboarding on first login
+Exec=sh -c '[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/bloxos-setup-done" ] && exit 0; for t in konsole ptyxis xterm; do command -v "$t" >/dev/null 2>&1 && exec "$t" -e /usr/bin/bloxos-setup --first-boot; done'
+OnlyShowIn=KDE;
+X-KDE-autostart-after=panel
+NoDisplay=true

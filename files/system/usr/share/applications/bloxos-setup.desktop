@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=bloxOS Setup
+Comment=Install/verify Rokit, Rojo, VS Code extensions, and Roblox URI handlers
+Exec=/usr/bin/bloxos-setup
+Icon=applications-games
+Terminal=true
+Categories=System;Settings;Development;

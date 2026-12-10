@@ -1,0 +1,54 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
+
+modules:
+  # Copy custom configs, MIME/desktop helpers, and scripts into the OS image
+  - type: files
+    files:
+      - source: system
+        destination: /
+
+  # Install native RPMs (VS Code without Flatpak sandbox friction, Git, VM agents)
+  - type: dnf
+    repos:
+      files:
+        - vscode.repo
+    install:
+      packages:
+        - code
+        - curl
+        - gamemode
+        - git
+        - mangohud
+        - qemu-guest-agent
+        - spice-vdagent
+        - unzip
+        - xdg-utils
+
+  # Pre-install Roblox Player (Sober), Roblox Studio (Vinegar), Blender, and Firefox via Flathub
+  - type: default-flatpaks
+    configurations:
+      - scope: system
+        repo-url: https://dl.flathub.org/repo/flathub.flatpakrepo
+        repo-name: flathub
+        notify: true
+        install:
+          - org.vinegarhq.Sober
+          - org.vinegarhq.Vinegar
+          - org.blender.Blender
+          - org.mozilla.firefox
+
+  # Ensure VM guest services are enabled on boot (harmless on bare-metal workstations)
+  - type: systemd
+    system:
+      enabled:
+        - qemu-guest-agent.service
+
+  # Fix executable permissions and refresh desktop/MIME caches
+  - type: script
+    snippets:
+      - "chmod +x /usr/bin/bloxos-setup"
+      - "update-desktop-database /usr/share/applications || true"
+
+  # Uncomment after generating cosign.pub (`cosign generate-key-pair`) and adding SIGNING_SECRET to GitHub Secrets:
+  # - type: signing

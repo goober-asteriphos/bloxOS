@@ -1,0 +1,7 @@
+# Default bloxOS Vinegar configuration for Roblox Studio
+# On workstations with modern GPUs, "DXVK" gives the best performance.
+# In VMs without full Vulkan 1.3+ passthrough, switch renderer to "OpenGL".
+
+[studio]
+renderer = "DXVK"
+gamemode = true
